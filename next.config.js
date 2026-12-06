@@ -56,6 +56,18 @@ const securityHeaders = () => [
 ];
 
 const nextConfig = {
+  // Single canonical host: apex -> www (301). Without this both hosts serve 200
+  // and Google sees duplicate sites.
+  async redirects() {
+    return [
+      {
+        source: '/:path*',
+        has: [{ type: 'host', value: 'koreanskincareshopbd.com' }],
+        destination: 'https://www.koreanskincareshopbd.com/:path*',
+        permanent: true,
+      },
+    ];
+  },
   // Static headers replace middleware.ts so pages/RSC requests no longer
   // trigger a middleware invocation each.
   async headers() {

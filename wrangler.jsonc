@@ -33,7 +33,7 @@
   "vars": {
     "NEXT_PUBLIC_API_URL": "https://api.koreanskincareshopbd.com/api/v1",
     "BKASH_ENABLED": "true",
-    "NEXT_PUBLIC_SITE_URL": "https://koreanskincareshopbd.com",
+    "NEXT_PUBLIC_SITE_URL": "https://www.koreanskincareshopbd.com",
     "API_URL": "https://api.koreanskincareshopbd.com/api/v1"
   }
   // Secrets: `wrangler secret put WEBHOOK_SECRET | NEXT_FB_PIXEL_ID | NEXT_FB_PIXEL_ACCESS_TOKEN`
