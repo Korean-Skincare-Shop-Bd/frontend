@@ -72,6 +72,8 @@ type PaymentMethod = {
   icon: typeof Package;
   /** Brand logo shown instead of the icon (served from /public) */
   imageSrc?: string;
+  /** Logo size in px (default 24); wide logos need more room to stay readable */
+  imageSize?: number;
   available: boolean;
 };
 
@@ -102,6 +104,8 @@ const getPaymentMethods = (flags: PaymentFlags): PaymentMethod[] => [
           name: "Online Payment (SSLCOMMERZ)",
           description: "Pay with cards, mobile banking or net banking",
           icon: CreditCard,
+          imageSrc: "/sslcommerz.png",
+          imageSize: 44,
           available: true,
         },
       ]
@@ -1020,9 +1024,13 @@ export default function CheckoutPage() {
                                 <Image
                                   src={method.imageSrc}
                                   alt={`${method.name} logo`}
-                                  width={24}
-                                  height={24}
-                                  className="w-6 h-6 rounded"
+                                  width={method.imageSize ?? 24}
+                                  height={method.imageSize ?? 24}
+                                  style={{
+                                    width: method.imageSize ?? 24,
+                                    height: method.imageSize ?? 24,
+                                  }}
+                                  className="rounded shrink-0"
                                 />
                               ) : (
                                 <IconComponent className="w-5 h-5 text-primary" />
