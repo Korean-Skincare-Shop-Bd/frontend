@@ -4,7 +4,7 @@ import Link from "next/link";
 import { XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RetryBkashButton } from "@/components/payment/RetryBkashButton";
+import { RetryPaymentButton } from "@/components/payment/RetryPaymentButton";
 
 export default function PaymentCancelPage() {
   return (
@@ -16,9 +16,9 @@ export default function PaymentCancelPage() {
         </CardHeader>
         <CardContent className="space-y-4 text-center">
           <p className="text-muted-foreground">
-            You cancelled the bKash payment. Your order is saved and nothing was charged.
+            You cancelled the payment. Your order is saved and nothing was charged.
           </p>
-          <RetryBkashButton />
+          <RetryPaymentButton />
           <Button asChild variant="outline" className="w-full">
             <Link href="/">Back to shop</Link>
           </Button>

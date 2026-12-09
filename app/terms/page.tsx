@@ -169,7 +169,14 @@ const TermsOfServicePage: React.FC = () => {
                                     <h3 className="mb-2 font-medium text-foreground">Condition</h3>
                                     <p className="text-muted-foreground text-sm">Items must be unused and in original packaging</p>
                                 </div>
+                                <div className="p-4 border border-border rounded-lg md:col-span-2">
+                                    <h3 className="mb-2 font-medium text-foreground">Refund Timeline</h3>
+                                    <p className="text-muted-foreground text-sm">Approved refunds are processed within 7 to 10 working days.</p>
+                                </div>
                             </div>
+                            <p className="text-muted-foreground text-sm">
+                                For full details, see our <Link href="/refund-policy" className="text-primary hover:underline">Return &amp; Refund Policy</Link>.
+                            </p>
 
                             <div className="bg-amber-50 dark:bg-amber-950/20 p-4 border border-amber-200 dark:border-amber-800 rounded-lg">
                                 <div className="flex items-start gap-3">

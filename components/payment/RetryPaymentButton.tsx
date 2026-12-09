@@ -8,9 +8,10 @@ import {
   createBkashPayment,
   loadPendingBkashOrder,
 } from "@/lib/api/bkash";
+import { createSslcommerzPayment } from "@/lib/api/sslcommerz";
 
-/** Re-creates the bKash payment for the order the customer just placed. */
-export function RetryBkashButton() {
+/** Re-creates the online payment (bKash or SSLCOMMERZ) for the order the customer just placed. */
+export function RetryPaymentButton() {
   const [pending, setPending] = useState<BkashPendingOrder | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +26,12 @@ export function RetryBkashButton() {
     setLoading(true);
     setError(null);
     try {
-      const payment = await createBkashPayment(pending);
-      window.location.href = payment.bkashURL;
+      window.location.href =
+        pending.gateway === "sslcommerz"
+          ? (await createSslcommerzPayment(pending)).gatewayUrl
+          : (await createBkashPayment(pending)).bkashURL;
     } catch (e: any) {
-      setError(e?.message || "Unable to start bKash payment");
+      setError(e?.message || "Unable to start payment");
       setLoading(false);
     }
   };
@@ -37,7 +40,7 @@ export function RetryBkashButton() {
     <div className="space-y-2">
       <Button onClick={retry} disabled={loading} className="w-full">
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-        Try bKash payment again
+        Try payment again
       </Button>
       {error && <p className="text-sm text-destructive">{error}</p>}
     </div>

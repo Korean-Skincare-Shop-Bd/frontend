@@ -132,6 +132,7 @@ export const OrderFilters = ({
                 <SelectItem value="all">All Methods</SelectItem>
                 <SelectItem value="CASH_ON_DELIVERY">Cash on Delivery</SelectItem>
                 <SelectItem value="BKASH">bKash</SelectItem>
+                <SelectItem value="SSLCOMMERZ">SSLCOMMERZ</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -230,7 +231,7 @@ export const OrderFilters = ({
           
           {paymentMethodFilter !== 'all' && (
             <Badge variant="secondary" className="text-xs">
-              Method: {paymentMethodFilter === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : 'bKash'}
+              Method: {paymentMethodFilter === 'CASH_ON_DELIVERY' ? 'Cash on Delivery' : paymentMethodFilter === 'SSLCOMMERZ' ? 'SSLCOMMERZ' : 'bKash'}
               <button 
                 onClick={() => setPaymentMethodFilter('all')}
                 className="hover:bg-secondary-foreground/20 ml-1 p-0.5 rounded-full"

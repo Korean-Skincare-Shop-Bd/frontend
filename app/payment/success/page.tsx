@@ -12,6 +12,7 @@ import {
   getBkashPaymentStatus,
   takePendingBkashPurchase,
 } from "@/lib/api/bkash";
+import { getSslcommerzPaymentStatus } from "@/lib/api/sslcommerz";
 import { rememberContact } from "@/lib/meta/identity";
 import { track } from "@/lib/tracking";
 import { clearCart } from "@/lib/api/cart";
@@ -23,6 +24,7 @@ function SuccessContent() {
   const params = useSearchParams();
   const router = useRouter();
   const paymentID = params.get("paymentID");
+  const gateway = params.get("gateway") === "sslcommerz" ? "sslcommerz" : "bkash";
   const [payment, setPayment] = useState<BkashPaymentStatus | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,7 +40,10 @@ function SuccessContent() {
     // The URL is not proof of payment: ask the backend what it recorded.
     const load = async () => {
       try {
-        const status = await getBkashPaymentStatus(paymentID);
+        const status =
+          gateway === "sslcommerz"
+            ? await getSslcommerzPaymentStatus(paymentID)
+            : await getBkashPaymentStatus(paymentID);
         if (cancelled) return;
         if (status.status === "PAID" || status.status === "REFUNDED") {
           setPayment(status);
@@ -60,7 +65,7 @@ function SuccessContent() {
             status.errorMessage || "We could not confirm your payment."
           );
           router.replace(
-            `/payment/failure?paymentID=${encodeURIComponent(paymentID)}&message=${message}${
+            `/payment/failure?gateway=${gateway}&paymentID=${encodeURIComponent(paymentID)}&message=${message}${
               status.status === "PENDING" ? "&pending=1" : ""
             }`
           );
@@ -73,7 +78,7 @@ function SuccessContent() {
     return () => {
       cancelled = true;
     };
-  }, [paymentID, router]);
+  }, [paymentID, gateway, router]);
 
   if (error) {
     return <p className="text-center text-destructive">{error}</p>;
@@ -97,7 +102,7 @@ function SuccessContent() {
           Order <strong data-testid="payment-order-number">{payment.orderNumber}</strong> is confirmed.
         </p>
         <p className="text-sm text-muted-foreground">
-          Amount: ৳{payment.amount.toLocaleString()} · bKash TrxID:{" "}
+          Amount: ৳{payment.amount.toLocaleString()} · {gateway === "sslcommerz" ? "Transaction ID" : "bKash TrxID"}:{" "}
           <span data-testid="payment-trx-id">{payment.trxID}</span>
         </p>
         <Button asChild className="w-full">

@@ -9,6 +9,8 @@ const PENDING_KEY = "bkash_pending_order";
 export interface BkashPendingOrder {
   orderId: string;
   sessionId: string;
+  /** Which gateway the customer was sent to; defaults to bKash for older stored orders. */
+  gateway?: "bkash" | "sslcommerz";
 }
 
 export interface BkashPaymentStatus {

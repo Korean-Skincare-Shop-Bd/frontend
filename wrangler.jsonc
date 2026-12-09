@@ -33,6 +33,7 @@
   "vars": {
     "NEXT_PUBLIC_API_URL": "https://api.koreanskincareshopbd.com/api/v1",
     "BKASH_ENABLED": "true",
+    "SSLCOMMERZ_ENABLED": "true",
     "NEXT_PUBLIC_SITE_URL": "https://www.koreanskincareshopbd.com",
     "API_URL": "https://api.koreanskincareshopbd.com/api/v1"
   }

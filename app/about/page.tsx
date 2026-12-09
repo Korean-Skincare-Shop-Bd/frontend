@@ -5,6 +5,7 @@ import { ArrowLeft, Heart, Users, Award, Target, Mail, Phone, MapPin } from 'luc
 import type { Metadata } from 'next';
 import { BASE_URL } from '@/lib/utils';
 import { serializeJsonLd } from '@/lib/json-ld';
+import { COMPANY_INFO } from '@/lib/company-info';
 
 export const metadata: Metadata = {
   title: 'About Us | Korean Skincare Shop BD',
@@ -129,6 +130,39 @@ const AboutUsPage: React.FC = () => {
                 </div>
               ))}
             </div>
+          </section>
+
+          {/* Company & Management Details */}
+          <section className="p-8 border border-border rounded-lg">
+            <h2 className="mb-6 font-semibold text-foreground text-2xl text-center">Company Details</h2>
+            <dl className="gap-x-8 gap-y-4 grid md:grid-cols-2 text-sm">
+              <div>
+                <dt className="text-muted-foreground">Business Name</dt>
+                <dd className="font-medium text-foreground">{COMPANY_INFO.name}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Trade License No.</dt>
+                <dd className="font-medium text-foreground">{COMPANY_INFO.tradeLicenseNo}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Registered Address</dt>
+                <dd className="font-medium text-foreground">{COMPANY_INFO.registeredAddress}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Management</dt>
+                <dd className="font-medium text-foreground">
+                  {COMPANY_INFO.proprietor}, {COMPANY_INFO.proprietorTitle}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Email</dt>
+                <dd className="font-medium text-foreground">{COMPANY_INFO.email}</dd>
+              </div>
+              <div>
+                <dt className="text-muted-foreground">Phone / WhatsApp</dt>
+                <dd className="font-medium text-foreground">{COMPANY_INFO.phone}</dd>
+              </div>
+            </dl>
           </section>
 
           {/* Statistics */}

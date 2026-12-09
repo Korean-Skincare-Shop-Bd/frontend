@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
-import { BkashEnabledProvider } from './bkash-flag';
+import { PaymentFlagsProvider } from './payment-flags';
 
 export const metadata: Metadata = {
   title: 'Checkout | Korean Skincare Shop BD',
@@ -19,9 +19,12 @@ export default async function CheckoutLayout({
 }) {
   // Opt into per-request rendering so the runtime env var is read live, not at build time.
   await connection();
-  const bkashEnabled = process.env.BKASH_ENABLED === 'true';
+  const flags = {
+    bkash: process.env.BKASH_ENABLED === 'true',
+    sslcommerz: process.env.SSLCOMMERZ_ENABLED === 'true',
+  };
 
   return (
-    <BkashEnabledProvider value={bkashEnabled}>{children}</BkashEnabledProvider>
+    <PaymentFlagsProvider value={flags}>{children}</PaymentFlagsProvider>
   );
 }

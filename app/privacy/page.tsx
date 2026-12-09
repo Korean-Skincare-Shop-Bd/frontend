@@ -147,6 +147,20 @@ const PrivacyPolicyPage: React.FC = () => {
               </div>
             </section>
 
+            {/* Third Parties */}
+            <section className="p-6 border border-border rounded-lg">
+              <h2 className="mb-3 font-semibold text-foreground text-xl">Third Parties &amp; Advertising</h2>
+              <ul className="space-y-2 text-muted-foreground text-sm list-disc list-inside">
+                <li>We do not display third-party advertisements on our website.</li>
+                <li>We do not sell or rent your personal information to anyone.</li>
+                <li>
+                  We share only the information needed to deliver your order and process your payment with
+                  delivery partners and payment providers (such as bKash and SSLCommerz), who may use it only for that purpose.
+                </li>
+                <li>We use analytics and measurement tools (such as Google Tag Manager and Meta Pixel) to understand site usage and improve our service.</li>
+              </ul>
+            </section>
+
             {/* Your Rights */}
             <section>
               <h2 className="mb-3 font-semibold text-foreground text-xl">Your Rights</h2>

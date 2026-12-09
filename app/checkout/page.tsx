@@ -25,6 +25,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Select,
@@ -60,7 +61,8 @@ import {
   savePendingBkashOrder,
   savePendingBkashPurchase,
 } from "@/lib/api/bkash";
-import { useBkashEnabled } from "./bkash-flag";
+import { createSslcommerzPayment } from "@/lib/api/sslcommerz";
+import { usePaymentFlags, type PaymentFlags } from "./payment-flags";
 import { track } from "@/lib/tracking";
 
 type PaymentMethod = {
@@ -73,7 +75,7 @@ type PaymentMethod = {
   available: boolean;
 };
 
-const getPaymentMethods = (bkashEnabled: boolean): PaymentMethod[] => [
+const getPaymentMethods = (flags: PaymentFlags): PaymentMethod[] => [
   {
     id: "CASH_ON_DELIVERY",
     name: "Cash on Delivery",
@@ -81,7 +83,7 @@ const getPaymentMethods = (bkashEnabled: boolean): PaymentMethod[] => [
     icon: Package,
     available: true,
   },
-  ...(bkashEnabled
+  ...(flags.bkash
     ? [
         {
           id: "BKASH",
@@ -89,6 +91,17 @@ const getPaymentMethods = (bkashEnabled: boolean): PaymentMethod[] => [
           description: "Pay securely with your bKash wallet",
           icon: Package,
           imageSrc: "/bkash.png",
+          available: true,
+        },
+      ]
+    : []),
+  ...(flags.sslcommerz
+    ? [
+        {
+          id: "SSLCOMMERZ",
+          name: "Online Payment (SSLCOMMERZ)",
+          description: "Pay with cards, mobile banking or net banking",
+          icon: CreditCard,
           available: true,
         },
       ]
@@ -145,12 +158,13 @@ const FieldError = ({ error }: { error?: string }) => {
 };
 export default function CheckoutPage() {
   const router = useRouter();
-  const paymentMethods = getPaymentMethods(useBkashEnabled());
+  const paymentMethods = getPaymentMethods(usePaymentFlags());
   //   const searchParams = useSearchParams();
   const { toast } = useToast();
 
   const [sessionId, setSessionId] = useState<string>("");
   const [sessionIdLoading, setSessionIdLoading] = useState(true);
+  const [agreedToPolicies, setAgreedToPolicies] = useState(false);
   //   const [readiness, setReadiness] = useState<CheckoutReadinessResponse | null>(null);
   const [cartData, setCartData] = useState<EnhancedCartResponse | null>(null);
   const [shippingCharges, setShippingCharges] =
@@ -472,6 +486,16 @@ export default function CheckoutPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
+    if (!agreedToPolicies) {
+      toast({
+        title: "Agreement required",
+        description:
+          "Please agree to the Terms & Conditions, Privacy Policy and Return & Refund Policy to place your order.",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (!validateForm()) return;
 
     try {
@@ -511,23 +535,29 @@ export default function CheckoutPage() {
           }
         : null;
 
-      // bKash: hand the customer over to the bKash page. The order is only
-      // marked paid by the backend after bKash confirms the payment; the cart
+      // Online payment (bKash / SSLCOMMERZ): hand the customer over to the gateway page.
+      // The order is only marked paid by the backend after the gateway confirms; the cart
       // is cleared on /payment/success, not here. The browser Purchase event
       // is held back until then so unpaid orders are not counted as sales.
-      if (result.success && formData.paymentMethod === "BKASH") {
+      if (
+        result.success &&
+        (formData.paymentMethod === "BKASH" || formData.paymentMethod === "SSLCOMMERZ")
+      ) {
         if (purchase) savePendingBkashPurchase(purchase);
-        const pending = { orderId: result.data.orderId, sessionId };
+        const gateway = formData.paymentMethod === "BKASH" ? "bkash" : "sslcommerz";
+        const pending = { orderId: result.data.orderId, sessionId, gateway } as const;
         savePendingBkashOrder(pending);
         try {
-          const payment = await createBkashPayment(pending);
-          window.location.href = payment.bkashURL;
+          window.location.href =
+            gateway === "bkash"
+              ? (await createBkashPayment(pending)).bkashURL
+              : (await createSslcommerzPayment(pending)).gatewayUrl;
         } catch (paymentError: any) {
           // The order exists already: let the customer retry the payment
           // instead of submitting the checkout form again.
           router.push(
             `/payment/failure?message=${encodeURIComponent(
-              paymentError?.message || "Unable to start bKash payment"
+              paymentError?.message || "Unable to start online payment"
             )}`
           );
         }
@@ -1192,10 +1222,37 @@ export default function CheckoutPage() {
                                                 </div> */}
                       </div>
 
+                      <div className="flex items-start space-x-2">
+                        <Checkbox
+                          id="agreePolicies"
+                          checked={agreedToPolicies}
+                          onCheckedChange={(v) => setAgreedToPolicies(v === true)}
+                          className="mt-0.5"
+                        />
+                        <Label
+                          htmlFor="agreePolicies"
+                          className="font-normal text-sm leading-snug"
+                        >
+                          I have read and agree to the{" "}
+                          <a href="/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            Terms &amp; Conditions
+                          </a>
+                          ,{" "}
+                          <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            Privacy Policy
+                          </a>{" "}
+                          and{" "}
+                          <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                            Return &amp; Refund Policy
+                          </a>
+                          . *
+                        </Label>
+                      </div>
+
                       <Button
                         type="submit"
                         className="w-full h-12 text-lg golden-button"
-                        disabled={processing}
+                        disabled={processing || !agreedToPolicies}
                       >
                         {processing ? (
                           <div className="flex items-center gap-2">
@@ -1210,22 +1267,6 @@ export default function CheckoutPage() {
                         )}
                       </Button>
 
-                      <p className="text-muted-foreground text-xs text-center">
-                        By placing your order, you agree to our{" "}
-                        <a
-                          href="/terms"
-                          className="text-primary hover:underline"
-                        >
-                          Terms of Service
-                        </a>{" "}
-                        and{" "}
-                        <a
-                          href="/privacy"
-                          className="text-primary hover:underline"
-                        >
-                          Privacy Policy
-                        </a>
-                      </p>
                     </CardContent>
                   </Card>
                 </motion.div>

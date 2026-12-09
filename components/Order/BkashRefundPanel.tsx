@@ -21,10 +21,28 @@ import {
   getAdminBkashPayment,
   refundBkashPayment,
 } from "@/lib/api/bkash";
+import { getAdminSslcommerzPayment, refundSslcommerzPayment } from "@/lib/api/sslcommerz";
+
+// Same panel for every online gateway: only the API client and wording differ.
+const GATEWAYS = {
+  BKASH: {
+    name: "bKash",
+    destination: "the customer's bKash wallet",
+    load: getAdminBkashPayment,
+    refund: refundBkashPayment,
+  },
+  SSLCOMMERZ: {
+    name: "SSLCOMMERZ",
+    destination: "the customer's original payment method (the bank may take several days)",
+    load: getAdminSslcommerzPayment,
+    refund: refundSslcommerzPayment,
+  },
+} as const;
 
 const money = (n: number) => `৳${n.toFixed(2)}`;
 
 interface Props {
+  gateway?: keyof typeof GATEWAYS;
   orderId: string;
   /** Called after a refund so the orders list/dialog can refresh. */
   onRefunded?: (info: { fullyRefunded: boolean }) => void;
@@ -36,9 +54,10 @@ interface Props {
  * idempotency key per dialog, button locks while the request is in flight,
  * and a hard "do not retry" message if bKash gives no answer.
  */
-export function BkashRefundPanel({ orderId, onRefunded }: Props) {
+export function BkashRefundPanel({ gateway = "BKASH", orderId, onRefunded }: Props) {
+  const gw = GATEWAYS[gateway];
   const { toast } = useToast();
-  const [payment, setPayment] = useState<AdminBkashPayment | null>(null);
+  const [payment, setPayment] = useState<(AdminBkashPayment & { riskHold?: boolean }) | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
 
@@ -52,12 +71,12 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
   const load = useCallback(async () => {
     try {
       setLoadError(null);
-      setPayment(await getAdminBkashPayment(orderId));
+      setPayment(await gw.load(orderId));
     } catch (e: any) {
       setPayment(null);
-      setLoadError(e?.message || "Unable to load bKash payment");
+      setLoadError(e?.message || `Unable to load ${gw.name} payment`);
     }
-  }, [orderId]);
+  }, [orderId, gw]);
 
   useEffect(() => {
     load();
@@ -91,7 +110,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
     if (!payment || !canSubmit) return;
     setSubmitting(true);
     try {
-      const result = await refundBkashPayment({
+      const result = await gw.refund({
         paymentID: payment.paymentID,
         amount,
         reason: reason.trim(),
@@ -100,7 +119,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
       });
       toast({
         title: "Refund completed",
-        description: `${money(result.amount)} refunded via bKash (TrxID ${result.refundTrxID}).`,
+        description: `${money(result.amount)} refunded via ${gw.name} (ref ${result.refundTrxID}).`,
       });
       setOpen(false);
       await load();
@@ -124,7 +143,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
   if (loadError) {
     return (
       <div>
-        <h4 className="mb-2 font-medium text-sm">bKash Payment</h4>
+        <h4 className="mb-2 font-medium text-sm">{gw.name} Payment</h4>
         <p className="text-muted-foreground text-sm">{loadError}</p>
       </div>
     );
@@ -132,7 +151,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
   if (!payment) {
     return (
       <div className="flex items-center gap-2 text-muted-foreground text-sm">
-        <Loader2 className="w-4 h-4 animate-spin" /> Loading bKash payment...
+        <Loader2 className="w-4 h-4 animate-spin" /> Loading {gw.name} payment...
       </div>
     );
   }
@@ -141,7 +160,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
 
   return (
     <div data-testid="bkash-refund-panel">
-      <h4 className="mb-2 font-medium text-sm">bKash Payment &amp; Refund</h4>
+      <h4 className="mb-2 font-medium text-sm">{gw.name} Payment &amp; Refund</h4>
       <div className="space-y-2 bg-muted p-3 rounded-lg text-sm">
         <div className="flex flex-wrap items-center gap-2">
           <Badge variant="outline">{payment.status}</Badge>
@@ -149,6 +168,11 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
           <span>· Refunded {money(payment.refundedAmount)}</span>
           <span>· Refundable {money(payment.refundable)}</span>
         </div>
+        {payment.riskHold && (
+          <p role="alert" className="font-medium text-amber-700 text-xs">
+            {gw.name} flagged this payment as risky: verify the customer before dispatching.
+          </p>
+        )}
         <p className="text-muted-foreground text-xs break-all">
           TrxID: {payment.trxID ?? "-"} · Payment ID: {payment.paymentID}
         </p>
@@ -172,13 +196,13 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
           onClick={openDialog}
           data-testid="open-refund">
           <RotateCcw className="mr-2 w-4 h-4 text-orange-600" />
-          Refund via bKash...
+          Refund via {gw.name}...
         </Button>
         {!canRefund && (
           <p className="mt-1 text-muted-foreground text-xs">
             {payment.status === "REFUNDED"
               ? "Fully refunded."
-              : "Only paid bKash payments can be refunded."}
+              : `Only paid ${gw.name} payments can be refunded.`}
           </p>
         )}
       </div>
@@ -191,7 +215,7 @@ export function BkashRefundPanel({ orderId, onRefunded }: Props) {
               Refund order {payment.orderNumber}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              This sends money back to the customer&apos;s bKash wallet and{" "}
+              This sends money back to {gw.destination} and{" "}
               <strong>cannot be undone</strong>. Refundable now:{" "}
               <strong>{money(payment.refundable)}</strong>.
             </AlertDialogDescription>

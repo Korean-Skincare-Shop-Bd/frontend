@@ -12,6 +12,7 @@ const STATIC_PAGES: MetadataRoute.Sitemap = [
   { url: `${BASE_URL}/support`, lastModified: new Date(), changeFrequency: "weekly", priority: 0.7 },
   { url: `${BASE_URL}/privacy`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
   { url: `${BASE_URL}/terms`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
+  { url: `${BASE_URL}/refund-policy`, lastModified: new Date(), changeFrequency: "monthly", priority: 0.6 },
 ];
 
 export const revalidate = 3600;
@@ -22,7 +23,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const categorySlugs = new Set<string>();
 
   try {
-    const response = await fetch(`${API_URL}/products/all`, {
+    // fields=sitemap: slim payload (slug/dates/category+brand slug) instead of ~670KB
+    const response = await fetch(`${API_URL}/products/all?fields=sitemap`, {
       headers: { Accept: "application/json" },
       next: { revalidate: 3600 },
     });

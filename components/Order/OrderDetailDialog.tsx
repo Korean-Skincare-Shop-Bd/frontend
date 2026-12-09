@@ -348,8 +348,9 @@ export const OrderDetailDialog = ({
           </div>
 
           {/* Payment Status Actions. bKash orders: real refunds only (no manual status flips) */}
-          {order.paymentMethod === "BKASH" ? (
+          {order.paymentMethod === "BKASH" || order.paymentMethod === "SSLCOMMERZ" ? (
             <BkashRefundPanel
+              gateway={order.paymentMethod}
               orderId={order.id}
               onRefunded={(info) => onRefundComplete?.(order.id, info)}
             />

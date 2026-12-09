@@ -16,6 +16,7 @@ import Image from "next/image";
 import { cloudfrontLoader } from "@/lib/cloudfront-loader";
 import { getCategories, Category } from "@/lib/api/categories";
 import { queryKeys } from "@/lib/queryKeys";
+import { COMPANY_INFO } from "@/lib/company-info";
 
 interface ApiResponse<T> {
   categories: T[];
@@ -113,7 +114,11 @@ export function Footer() {
                 </p>
                 <p className="flex items-center text-gray-400">
                   <span className="mr-2">Address:</span>
-                  <span>Dhanmondi, Dhaka, Bangladesh</span>
+                  <span>{COMPANY_INFO.registeredAddress}</span>
+                </p>
+                <p className="flex items-center text-gray-400">
+                  <span className="mr-2">Trade License No:</span>
+                  <span>{COMPANY_INFO.tradeLicenseNo}</span>
                 </p>
               </div>
             </div>
@@ -211,9 +216,26 @@ export function Footer() {
             <Link
               href="/terms"
               className="text-gray-400 hover:text-primary text-sm transition-colors">
-              Terms of Service
+              Terms &amp; Conditions
+            </Link>
+            <Link
+              href="/refund-policy"
+              className="text-gray-400 hover:text-primary text-sm transition-colors">
+              Return &amp; Refund Policy
             </Link>
           </div>
+        </div>
+
+        {/* Payment Banner */}
+        <div className="mt-8">
+          <Image
+            src="/payment-banner-landscape.png"
+            alt="Secure payments via SSLCommerz: cards, mobile banking and net banking accepted"
+            width={1200}
+            height={150}
+            sizes="(max-width: 1280px) 100vw, 1200px"
+            className="mx-auto w-full max-w-5xl h-auto"
+          />
         </div>
       </div>
     </footer>

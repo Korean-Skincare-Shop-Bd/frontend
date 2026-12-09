@@ -55,7 +55,7 @@ export const OrderActions = ({ order, onViewOrder, onUpdateStatus, onUpdatePayme
       {/* Separator */}
       <div className="my-1 bg-border h-px" />
 
-      {order.paymentMethod !== "BKASH" && (
+      {order.paymentMethod !== "BKASH" && order.paymentMethod !== "SSLCOMMERZ" && (
         <>
       {/* Payment Status Updates */}
       <DropdownMenuItem onClick={() => onUpdatePaymentStatus(order.id, PAYMENT_STATUSES.PAID)}>

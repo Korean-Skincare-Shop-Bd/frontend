@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { AlertCircle, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { RetryBkashButton } from "@/components/payment/RetryBkashButton";
+import { RetryPaymentButton } from "@/components/payment/RetryPaymentButton";
 
 function FailureContent() {
   const params = useSearchParams();
@@ -30,11 +30,11 @@ function FailureContent() {
         </p>
         {stillProcessing ? (
           <p className="text-sm text-muted-foreground">
-            If money was deducted from your bKash account, your order will be
+            If money was deducted from your account, your order will be
             confirmed shortly. Please do not pay again.
           </p>
         ) : (
-          <RetryBkashButton />
+          <RetryPaymentButton />
         )}
         <Button asChild variant="outline" className="w-full">
           <Link href="/">Back to shop</Link>
