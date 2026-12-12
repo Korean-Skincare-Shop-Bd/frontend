@@ -119,8 +119,8 @@ export async function generateMetadata({
         "product:availability":
           currentVariation.stockQuantity > 0 ? "in stock" : "out of stock",
         "product:condition": "new",
-        "product:brand": product.brand?.name || "",
-        "product:category": product.category?.name || "",
+        "product:brand": product.brand?.name?.trim() || "",
+        "product:category": product.category?.name?.trim() || "",
       },
     };
   } catch (error) {
@@ -225,12 +225,13 @@ async function ProductData({ slug }: { slug: string }) {
       "@context": "https://schema.org",
       "@type": "Product",
       name: product.name,
-      description: product.description || product.metaDescription || undefined,
       image: allImages,
       sku: product.id,
       brand: product.brand?.name
-        ? { "@type": "Brand", name: product.brand.name }
+        ? { "@type": "Brand", name: product.brand.name.trim() }
         : undefined,
+      // Keep offers ahead of the (potentially long) description so price and
+      // availability survive even if a crawler/tool truncates the HTML.
       offers: {
         "@type": "Offer",
         price: price.toFixed(2),
@@ -246,6 +247,7 @@ async function ProductData({ slug }: { slug: string }) {
           name: "Korean Skincare Shop BD",
         },
       },
+      description: product.description || product.metaDescription || undefined,
     };
 
     if (product.reviews && product.reviews.length > 0) {
