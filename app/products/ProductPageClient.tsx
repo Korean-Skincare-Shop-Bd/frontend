@@ -467,8 +467,9 @@ export default function ProductsPageContent({
 
     const observer = new IntersectionObserver(
       (entries) => {
+        // Batched callbacks can hold several entries; the newest one is the current state.
         if (
-          entries[0]?.isIntersecting &&
+          entries[entries.length - 1]?.isIntersecting &&
           hasNextPageRef.current &&
           !isFetchingNextPageRef.current
         ) {
@@ -482,11 +483,37 @@ export default function ProductsPageContent({
     return () => observer.disconnect();
   }, []);
 
+  const loadedPageCount = productsQuery.data?.pages.length ?? 0;
+
+  // An IntersectionObserver only fires when visibility *changes*. Two cases leave it silent while
+  // more products remain, which stranded users on the "Load More" button:
+  //  1. The sentinel came into range while a fetch was in flight (callback ignored on purpose).
+  //  2. Chrome's scroll anchoring kept the viewport pinned to the footer while new cards were
+  //     inserted above it, so the sentinel never left the range and never re-entered.
+  // Fix: stop anchoring on this page (new cards just extend the page below) and re-check the
+  // sentinel's position whenever a fetch finishes.
+  useEffect(() => {
+    const root = document.documentElement;
+    const previous = root.style.overflowAnchor;
+    root.style.overflowAnchor = "none";
+    return () => {
+      root.style.overflowAnchor = previous;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isFetchingNextPage || !hasNextPage) return;
+    const sentinel = loadMoreSentinelRef.current;
+    if (!sentinel) return;
+    const { top } = sentinel.getBoundingClientRect();
+    // Only when the sentinel is genuinely close to the viewport, not just inside the 1500px margin.
+    if (top < window.innerHeight + 400) fetchNextPageRef.current();
+  }, [isFetchingNextPage, hasNextPage, loadedPageCount]);
+
   // Look-ahead: once the first page is on screen and the browser is idle, load page 2 in
   // the background so the first scroll doesn't wait on the API. Runs once per mount; later
   // pages are covered by the sentinel's larger rootMargin.
   const didPrefetchSecondPageRef = useRef(false);
-  const loadedPageCount = productsQuery.data?.pages.length ?? 0;
   useEffect(() => {
     if (didPrefetchSecondPageRef.current || loadedPageCount !== 1 || !hasNextPageRef.current) return;
     const run = () => {
