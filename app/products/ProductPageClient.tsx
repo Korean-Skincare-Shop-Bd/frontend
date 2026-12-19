@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useMemo, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Image from "next/image";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import {
@@ -49,6 +48,7 @@ import { addToEnhancedCart } from "@/lib/api/cart";
 import { useToast } from "@/hooks/use-toast";
 import { ProductsSection } from "@/components/product/ProductSections";
 import { useInfiniteProducts } from "@/hooks/useProducts";
+import { ProductThumb } from "@/components/product/ProductThumb";
 import { useBrands } from "@/hooks/useBrands";
 import { useCategories } from "@/hooks/useCategories";
 import { useCategoryBrandIds } from "@/hooks/useCategoryBrandIds";
@@ -475,12 +475,34 @@ export default function ProductsPageContent({
           fetchNextPageRef.current();
         }
       },
-      { rootMargin: "400px" }
+      { rootMargin: "1500px" }
     );
 
     observer.observe(sentinel);
     return () => observer.disconnect();
   }, []);
+
+  // Look-ahead: once the first page is on screen and the browser is idle, load page 2 in
+  // the background so the first scroll doesn't wait on the API. Runs once per mount; later
+  // pages are covered by the sentinel's larger rootMargin.
+  const didPrefetchSecondPageRef = useRef(false);
+  const loadedPageCount = productsQuery.data?.pages.length ?? 0;
+  useEffect(() => {
+    if (didPrefetchSecondPageRef.current || loadedPageCount !== 1 || !hasNextPageRef.current) return;
+    const run = () => {
+      if (didPrefetchSecondPageRef.current) return;
+      if (hasNextPageRef.current && !isFetchingNextPageRef.current) {
+        didPrefetchSecondPageRef.current = true;
+        fetchNextPageRef.current();
+      }
+    };
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(run, { timeout: 2500 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const t = window.setTimeout(run, 1200);
+    return () => window.clearTimeout(t);
+  }, [loadedPageCount]);
 
   // Helper functions
   const getMainImage = (product: Product): string => {
@@ -835,7 +857,7 @@ export default function ProductsPageContent({
                             animate={{ opacity: 1, x: 0 }}
                             transition={{
                               duration: 0.6,
-                              delay: (index % 12) * 0.1,
+                              delay: (index % 12) * 0.03,
                             }}
                           >
                             <Card className="overflow-hidden">
@@ -843,18 +865,11 @@ export default function ProductsPageContent({
                                 <div className="flex gap-4 sm:gap-6">
                                   <div className="relative flex-shrink-0 w-20 sm:w-32 h-20 sm:h-32">
                                     <Link href={`/products/${product.slug || product.id}`}>
-                                      <Image
+                                      <ProductThumb
                                         src={mainImageUrl}
                                         alt={product.name}
-                                        fill
                                         sizes="(max-width: 640px) 80px, 128px"
                                         className="rounded-lg object-cover cursor-pointer"
-                                        onError={(e) => {
-                                          const target =
-                                            e.target as HTMLImageElement;
-                                          target.src =
-                                            "/placeholder-product.png";
-                                        }}
                                       />
                                     </Link>
 

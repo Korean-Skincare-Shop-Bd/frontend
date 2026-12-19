@@ -120,6 +120,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       maxPrice: maxPrice ? Number(maxPrice) : undefined,
       sortBy: 'createdAt',
       sortOrder: 'desc',
+      lean: true,
     }),
     getBrands(1, 100),
     getCategories(1, 100),

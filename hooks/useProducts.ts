@@ -37,7 +37,7 @@ export function useInfiniteProducts(
 ) {
   return useInfiniteQuery({
     queryKey: queryKeys.productsInfinite(params),
-    queryFn: ({ pageParam }) => getProducts({ ...params, page: pageParam }),
+    queryFn: ({ pageParam }) => getProducts({ ...params, page: pageParam, lean: true }),
     initialPageParam: 1,
     getNextPageParam: (lastPage) =>
       lastPage.hasNext ? lastPage.page + 1 : undefined,

@@ -131,6 +131,8 @@ export interface GetProductsParams {
   includeReviews?: boolean;
   includeCategory?: boolean;
   includeBrand?: boolean;
+  /** Public grid mode: smaller payload (no reviews/_count/meta fields, truncated description). */
+  lean?: boolean;
 }
 
 export const getProducts = async (
@@ -159,6 +161,7 @@ export const getProducts = async (
     includeReviews = false,
     includeCategory = false,
     includeBrand = false,
+    lean = false,
   } = params;
 
   const searchParams = new URLSearchParams({
@@ -189,6 +192,7 @@ export const getProducts = async (
   if (includeReviews) searchParams.append("includeReviews", "true");
   if (includeCategory) searchParams.append("includeCategory", "true");
   if (includeBrand) searchParams.append("includeBrand", "true");
+  if (lean) searchParams.append("lean", "true");
 
   // Handle tags array
   if (tags && tags.length > 0) {

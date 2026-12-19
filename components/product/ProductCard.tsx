@@ -1,4 +1,8 @@
+'use client';
+
+import { useState } from 'react';
 import Image from 'next/image';
+import { thumbnailUrl } from '@/lib/thumbnail';
 import { cloudfrontLoader } from '@/lib/cloudfront-loader';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -32,21 +36,32 @@ export function ProductCard({
   addingToCart,
   onQuickView,
 }: ProductCardProps) {
+  // Grid cards render at <=400px, so use the small WebP thumbnail. If it doesn't exist
+  // yet (older image not backfilled), fall back to the original, then to the placeholder.
+  const [imgStage, setImgStage] = useState<'thumb' | 'original' | 'placeholder'>('thumb');
+  const imgSrc =
+    imgStage === 'thumb'
+      ? thumbnailUrl(mainImage)
+      : imgStage === 'original'
+        ? mainImage
+        : '/placeholder-product.png';
+
   return (
     <Card className="shadow-lg hover:shadow-xl border-0 overflow-hidden group-hover:scale-105 transition-all duration-300">
       <div className="relative aspect-square overflow-hidden">
         <Link href={`/products/${product.slug || product.id}`} prefetch={false}>
           <Image
-            src={mainImage}
+            src={imgSrc}
             alt={product.name}
             fill
             loader={cloudfrontLoader}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover group-hover:scale-110 transition-transform duration-300 cursor-pointer"
-            onError={(e) => {
-              const target = e.target as HTMLImageElement;
-              target.src = '/placeholder-product.png';
-            }}
+            onError={() =>
+              setImgStage((s) =>
+                s === 'thumb' && imgSrc !== mainImage ? 'original' : 'placeholder'
+              )
+            }
           />
         </Link>
         <ProductBadges 
