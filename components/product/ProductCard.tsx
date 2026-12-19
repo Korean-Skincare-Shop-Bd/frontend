@@ -22,6 +22,8 @@ interface ProductCardProps {
   onAddToCart: (e: React.MouseEvent) => void;
   addingToCart: boolean;
   onQuickView: () => void;
+  /** Above-the-fold card: load its image eagerly with high fetch priority (LCP). */
+  priority?: boolean;
 }
 
 export function ProductCard({ 
@@ -35,6 +37,7 @@ export function ProductCard({
   onAddToCart,
   addingToCart,
   onQuickView,
+  priority = false,
 }: ProductCardProps) {
   // Grid cards render at <=400px, so use the small WebP thumbnail. If it doesn't exist
   // yet (older image not backfilled), fall back to the original, then to the placeholder.
@@ -54,6 +57,7 @@ export function ProductCard({
             src={imgSrc}
             alt={product.name}
             fill
+            priority={priority}
             loader={cloudfrontLoader}
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 50vw, 25vw"
             className="object-cover group-hover:scale-110 transition-transform duration-300 cursor-pointer"

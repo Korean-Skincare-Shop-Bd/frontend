@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Product } from '@/lib/api/products';
 import { ProductCard } from './ProductCard';
 
@@ -36,11 +35,10 @@ export function ProductsSection({
         const onSale = isOnSale(product);
 
         return (
-          <motion.div
+          // No per-card entrance animation: a delay of `index * 0.1` meant the 48th card waited
+          // ~5s (and later pages 5-10s) before becoming visible, even with data and images ready.
+          <div
             key={product.id}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: index * 0.1 }}
             onMouseEnter={() => setHoveredProduct(product.id)}
             onMouseLeave={() => setHoveredProduct(null)}
             className="group"
@@ -63,8 +61,9 @@ export function ProductsSection({
               onQuickView={() => handleQuickView(product)}
               price={price}
               originalPrice={originalPrice}
+              priority={index < 4}
             />
-          </motion.div>
+          </div>
         );
       })}
     </div>
